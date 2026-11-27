@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "UrbanMarket_Sophie"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "fd0fe85e-86f4-404b-9d37-2c84fe65f2e3"
+  }
+}

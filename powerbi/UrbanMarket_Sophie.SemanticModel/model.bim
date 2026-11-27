@@ -1,0 +1,527 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"Serveur\", \"Base\", \"fait_ventes\", \"dim_date\", \"dim_magasin\", \"dim_produit\", \"dim_client\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ],
+    "culture": "fr-FR",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "Serveur",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ],
+        "expression": "\"localhost:5432\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "kind": "m",
+        "lineageTag": "p-serveur"
+      },
+      {
+        "name": "Base",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ],
+        "expression": "\"urbanmarket\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "kind": "m",
+        "lineageTag": "p-base"
+      }
+    ],
+    "relationships": [
+      {
+        "name": "r_dim_date",
+        "fromColumn": "cle_date",
+        "fromTable": "fait_ventes",
+        "toColumn": "cle_date",
+        "toTable": "dim_date"
+      },
+      {
+        "name": "r_dim_magasin",
+        "fromColumn": "id_magasin",
+        "fromTable": "fait_ventes",
+        "toColumn": "id_magasin",
+        "toTable": "dim_magasin"
+      },
+      {
+        "name": "r_dim_produit",
+        "fromColumn": "id_produit",
+        "fromTable": "fait_ventes",
+        "toColumn": "id_produit",
+        "toTable": "dim_produit"
+      },
+      {
+        "name": "r_dim_client",
+        "fromColumn": "id_client",
+        "fromTable": "fait_ventes",
+        "toColumn": "id_client",
+        "toTable": "dim_client"
+      }
+    ],
+    "sourceQueryCulture": "fr-FR",
+    "tables": [
+      {
+        "name": "fait_ventes",
+        "columns": [
+          {
+            "name": "id_vente",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "col-id_vente",
+            "sourceColumn": "id_vente",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cle_date",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "col-cle_date",
+            "sourceColumn": "cle_date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "id_magasin",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "col-id_magasin",
+            "sourceColumn": "id_magasin",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "id_produit",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "col-id_produit",
+            "sourceColumn": "id_produit",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "id_client",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "col-id_client",
+            "sourceColumn": "id_client",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "quantite",
+            "dataType": "int64",
+            "formatString": "#,0",
+            "lineageTag": "col-quantite",
+            "sourceColumn": "quantite",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "montant",
+            "dataType": "double",
+            "formatString": "#,0.00 €",
+            "lineageTag": "col-montant",
+            "sourceColumn": "montant",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "est_retour",
+            "dataType": "boolean",
+            "lineageTag": "col-est_retour",
+            "sourceColumn": "est_retour",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "t-fait",
+        "measures": [
+          {
+            "name": "CA",
+            "description": "Chiffre d'affaires net (retours déduits)",
+            "displayFolder": "Indicateurs",
+            "expression": "SUM ( fait_ventes[montant] )",
+            "formatString": "#,0 €",
+            "lineageTag": "m-0"
+          },
+          {
+            "name": "CA N-1",
+            "description": "CA de la même période l'année précédente",
+            "displayFolder": "Indicateurs",
+            "expression": "CALCULATE ( [CA], SAMEPERIODLASTYEAR ( dim_date[date] ) )",
+            "formatString": "#,0 €",
+            "lineageTag": "m-1"
+          },
+          {
+            "name": "Évolution %",
+            "description": "Évolution du CA sur un an",
+            "displayFolder": "Indicateurs",
+            "expression": "DIVIDE ( [CA] - [CA N-1], [CA N-1] )",
+            "formatString": "0.0%",
+            "lineageTag": "m-2"
+          },
+          {
+            "name": "Panier moyen",
+            "description": "Montant moyen par ligne de vente (grain du modèle : pas d'identifiant de ticket)",
+            "displayFolder": "Indicateurs",
+            "expression": "DIVIDE ( [CA], COUNTROWS ( fait_ventes ) )",
+            "formatString": "#,0.00 €",
+            "lineageTag": "m-3"
+          },
+          {
+            "name": "Nb ventes",
+            "description": "Nombre de lignes de vente",
+            "displayFolder": "Indicateurs",
+            "expression": "COUNTROWS ( fait_ventes )",
+            "formatString": "#,0",
+            "lineageTag": "m-4"
+          },
+          {
+            "name": "CA retours",
+            "description": "Montant des retours (négatif)",
+            "displayFolder": "Indicateurs",
+            "expression": "CALCULATE ( [CA], fait_ventes[est_retour] = TRUE () )",
+            "formatString": "#,0 €",
+            "lineageTag": "m-5"
+          },
+          {
+            "name": "Taux de retour %",
+            "description": "Retours / ventes brutes",
+            "displayFolder": "Indicateurs",
+            "expression": "DIVIDE ( - [CA retours], CALCULATE ( [CA], fait_ventes[est_retour] = FALSE () ) )",
+            "formatString": "0.0%",
+            "lineageTag": "m-6"
+          },
+          {
+            "name": "Part web %",
+            "description": "Part du site web dans le CA",
+            "displayFolder": "Indicateurs",
+            "expression": "DIVIDE ( CALCULATE ( [CA], dim_magasin[canal] = \"WEB\" ), CALCULATE ( [CA], ALL ( dim_magasin ) ) )",
+            "formatString": "0.0%",
+            "lineageTag": "m-7"
+          },
+          {
+            "name": "CA même semaine N-1",
+            "description": "Comparaison hebdomadaire : même jour de semaine, 52 semaines plus tôt",
+            "displayFolder": "Indicateurs",
+            "expression": "CALCULATE ( [CA], DATEADD ( dim_date[date], -364, DAY ) )",
+            "formatString": "#,0 €",
+            "lineageTag": "m-8"
+          },
+          {
+            "name": "Évolution semaine %",
+            "description": "À utiliser avec le segment semaine",
+            "displayFolder": "Indicateurs",
+            "expression": "DIVIDE ( [CA] - [CA même semaine N-1], [CA même semaine N-1] )",
+            "formatString": "0.0%",
+            "lineageTag": "m-9"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fait_ventes",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(Serveur, Base),",
+                "    t = Source{[Schema=\"dwh\",Item=\"fait_ventes\"]}[Data]",
+                "in",
+                "    t"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_date",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ],
+        "columns": [
+          {
+            "name": "cle_date",
+            "dataType": "int64",
+            "isHidden": true,
+            "lineageTag": "col-cle_date",
+            "sourceColumn": "cle_date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "date",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "dd/mm/yyyy",
+            "isKey": true,
+            "lineageTag": "col-date",
+            "sourceColumn": "date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "annee",
+            "dataType": "int64",
+            "lineageTag": "col-annee",
+            "sourceColumn": "annee",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "trimestre",
+            "dataType": "int64",
+            "lineageTag": "col-trimestre",
+            "sourceColumn": "trimestre",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "mois",
+            "dataType": "int64",
+            "lineageTag": "col-mois",
+            "sourceColumn": "mois",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "nom_mois",
+            "dataType": "string",
+            "lineageTag": "col-nom_mois",
+            "sourceColumn": "nom_mois",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "semaine_iso",
+            "dataType": "int64",
+            "lineageTag": "col-semaine_iso",
+            "sourceColumn": "semaine_iso",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "annee_iso",
+            "dataType": "int64",
+            "lineageTag": "col-annee_iso",
+            "sourceColumn": "annee_iso",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "jour_semaine",
+            "dataType": "int64",
+            "lineageTag": "col-jour_semaine",
+            "sourceColumn": "jour_semaine",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "est_weekend",
+            "dataType": "boolean",
+            "lineageTag": "col-est_weekend",
+            "sourceColumn": "est_weekend",
+            "summarizeBy": "none"
+          }
+        ],
+        "dataCategory": "Time",
+        "lineageTag": "t-date",
+        "partitions": [
+          {
+            "name": "dim_date",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(Serveur, Base),",
+                "    t = Source{[Schema=\"dwh\",Item=\"dim_date\"]}[Data]",
+                "in",
+                "    t"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_magasin",
+        "columns": [
+          {
+            "name": "id_magasin",
+            "dataType": "string",
+            "lineageTag": "col-id_magasin",
+            "sourceColumn": "id_magasin",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "nom",
+            "dataType": "string",
+            "lineageTag": "col-nom",
+            "sourceColumn": "nom",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ville",
+            "dataCategory": "City",
+            "dataType": "string",
+            "lineageTag": "col-ville",
+            "sourceColumn": "ville",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "region",
+            "dataCategory": "StateOrProvince",
+            "dataType": "string",
+            "lineageTag": "col-region",
+            "sourceColumn": "region",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "surface_m2",
+            "dataType": "int64",
+            "lineageTag": "col-surface_m2",
+            "sourceColumn": "surface_m2",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "canal",
+            "dataType": "string",
+            "lineageTag": "col-canal",
+            "sourceColumn": "canal",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "t-mag",
+        "partitions": [
+          {
+            "name": "dim_magasin",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(Serveur, Base),",
+                "    t = Source{[Schema=\"dwh\",Item=\"dim_magasin\"]}[Data]",
+                "in",
+                "    t"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_produit",
+        "columns": [
+          {
+            "name": "id_produit",
+            "dataType": "string",
+            "lineageTag": "col-id_produit",
+            "sourceColumn": "id_produit",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "nom",
+            "dataType": "string",
+            "lineageTag": "col-nom",
+            "sourceColumn": "nom",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "categorie",
+            "dataType": "string",
+            "lineageTag": "col-categorie",
+            "sourceColumn": "categorie",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "prix_catalogue",
+            "dataType": "double",
+            "formatString": "#,0.00 €",
+            "lineageTag": "col-prix_catalogue",
+            "sourceColumn": "prix_catalogue",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "t-prod",
+        "partitions": [
+          {
+            "name": "dim_produit",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(Serveur, Base),",
+                "    t = Source{[Schema=\"dwh\",Item=\"dim_produit\"]}[Data]",
+                "in",
+                "    t"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "dim_client",
+        "columns": [
+          {
+            "name": "id_client",
+            "dataType": "string",
+            "lineageTag": "col-id_client",
+            "sourceColumn": "id_client",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ville",
+            "dataCategory": "City",
+            "dataType": "string",
+            "lineageTag": "col-ville",
+            "sourceColumn": "ville",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "tranche_age",
+            "dataType": "string",
+            "lineageTag": "col-tranche_age",
+            "sourceColumn": "tranche_age",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "consentement_marketing",
+            "dataType": "boolean",
+            "lineageTag": "col-consentement_marketing",
+            "sourceColumn": "consentement_marketing",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "t-cli",
+        "partitions": [
+          {
+            "name": "dim_client",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(Serveur, Base),",
+                "    t = Source{[Schema=\"dwh\",Item=\"dim_client\"]}[Data]",
+                "in",
+                "    t"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

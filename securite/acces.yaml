@@ -1,0 +1,43 @@
+# Politique d'accès du Data Lake UrbanMarket (TP 4, version locale)
+# Simule ADLS Gen2 : 1) clé du compte, 2) RBAC par zone, 3) ACL POSIX par répertoire.
+# Rôles RBAC : lecteur (lister, lire) · contributeur (+ écrire) · proprietaire (+ gérer les ACL)
+# ACL : droits r (lire / lister), w (écrire), x (traverser) ; une entrée s'applique au répertoire
+#       et à tout ce qu'il contient (ACL d'accès + ACL par défaut). "" = racine de la zone.
+# Pour agir sous une identité : LAKE_IDENTITE=<nom> dans .env (vide = clé du compte).
+
+# Clé du compte : true pendant les TP 1 à 3 ; passer à false à l'étape 5 du TP 4
+# (ensuite, chaque script est lancé sous une identité, ex. LAKE_IDENTITE=pipeline_transfo)
+cle_compte_active: false
+
+identites:
+  # ---- Identités techniques (équivalent des identités managées) ---------------------------
+  pipeline_ingestion:          # dépose les sources en bronze, rien d'autre
+    rbac: {bronze: contributeur}
+  pipeline_transfo:            # bronze -> silver -> gold, contrôles qualité, catalogue
+    rbac: {bronze: lecteur, silver: contributeur, gold: contributeur}
+
+  # ---- Personnes (en production : des groupes Entra) --------------------------------------
+  data_engineer:               # Olive, Alex
+    rbac: {bronze: contributeur, silver: contributeur, gold: contributeur}
+  dpo:                         # Marc : lit tout, écrit seulement le journal RGPD
+    rbac: {bronze: lecteur, silver: lecteur, gold: lecteur}
+    acl:
+      silver: {"": "--x", "_rgpd": "rwx"}
+  karim:                       # analyste : PAS de RBAC sur silver (il ouvrirait crm/ et commerce/)
+    acl:
+      silver: {"": "--x", "analytique": "r-x", "web": "r-x", "referentiel": "r-x", "supply": "r-x"}
+      gold: {"": "--x", "decisionnel": "r-x"}
+  lea:                         # data science supply chain
+    acl:
+      silver: {"": "--x", "supply": "r-x", "referentiel": "r-x", "analytique": "r-x"}
+      gold: {"": "--x", "decisionnel": "r-x"}
+  powerbi:                     # rafraîchissement du tableau de bord / chargement de l'entrepôt
+    acl:
+      gold: {"": "--x", "decisionnel": "r-x"}
+  fournisseur_alpha:           # partenaire : uniquement son export, x pour traverser les parents
+    acl:
+      gold: {"": "--x", "partage": "--x", "partage/fournisseur_alpha": "r-x"}
+
+  # ---- Étapes 1 et 2 du TP 4 : identité de test --------------------------------------------
+  etudiant: {rbac: {silver: lecteur}}                # étape 1 : aucune entrée -> tout est refusé
+  # étape 2 : remplacer par   etudiant: {rbac: {silver: lecteur}}

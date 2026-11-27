@@ -1,0 +1,54 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Catalogue UrbanMarket</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<style>body{font-family:Segoe UI,Arial,sans-serif;margin:2rem;color:#1d2b33} table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #ccd;padding:6px;font-size:14px;vertical-align:top} th{background:#0b3c49;color:#fff}
+.personnelle{background:#f8d7da} .interne{background:#e9f2f3} .alerte{color:#a30000}</style></head><body>
+<h1>Catalogue des données UrbanMarket</h1>
+<table><tr><th>Jeu</th><th>Zone</th><th>Chemin</th><th>Description</th><th>Propriétaire</th>
+<th>Sensibilité</th><th>Rétention</th><th>Fichiers</th><th>Mo</th></tr><tr><td><b>ventes_brutes</b></td><td>bronze</td><td><code>caisse/ventes/</code></td><td>Export brut quotidien des caisses et du site web, tel que reçu.</td><td>DSI - équipe intégration</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>20.73</td></tr><tr><td><b>clients_bruts</b></td><td>bronze</td><td><code>crm/clients/</code></td><td>Export brut du CRM, contient des données personnelles.</td><td>Direction marketing</td><td class='personnelle'>personnelle</td><td>3 ans après le dernier achat (RGPD)</td><td>1</td><td>0.4</td></tr><tr><td><b>ventes</b></td><td>silver</td><td><code>commerce/ventes/ventes.parquet</code></td><td>Ventes nettoyées, dédoublonnées, retours signalés.</td><td>Direction commerciale</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>5.79</td></tr><tr><td><b>clients</b></td><td>silver</td><td><code>crm/clients/clients.parquet</code></td><td>Clients nettoyés. Accès restreint (données personnelles).</td><td>Direction marketing</td><td class='personnelle'>personnelle</td><td>3 ans après le dernier achat (RGPD)</td><td>1</td><td>0.16</td></tr><tr><td><b>ventes_pseudo</b></td><td>silver</td><td><code>analytique/ventes_pseudo/ventes_pseudo.parquet</code></td><td>Ventes avec identifiant client pseudonymisé, pour les analystes.</td><td>Direction commerciale</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>5.85</td></tr><tr><td><b>fait_ventes</b></td><td>gold</td><td><code>decisionnel/etoile/fait_ventes.parquet</code></td><td>Table de faits du modèle en étoile (une ligne par vente).</td><td>Contrôle de gestion</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>3.35</td></tr><tr><td><b>dim_client</b></td><td>gold</td><td><code>decisionnel/etoile/dim_client.parquet</code></td><td>Dimension client minimisée (ville, tranche d&#x27;âge), sans donnée directement identifiante.</td><td>Direction marketing</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>0.04</td></tr><tr><td><b>magasins_bruts</b></td><td>bronze</td><td><code>referentiel/magasins/</code></td><td>Référentiel des 20 magasins physiques, tel que reçu.</td><td>Direction des opérations</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>0.0</td></tr><tr><td><b>produits_bruts</b></td><td>bronze</td><td><code>erp/produits/</code></td><td>Catalogue produits exporté de l&#x27;ERP, tel que reçu.</td><td>Direction des achats</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>0.01</td></tr><tr><td><b>stocks_bruts</b></td><td>bronze</td><td><code>erp/stocks/</code></td><td>Inventaires mensuels par magasin et produit, exportés de l&#x27;ERP.</td><td>Direction supply chain</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>2.45</td></tr><tr><td><b>logs_web_bruts</b></td><td>bronze</td><td><code>web/logs/</code></td><td>Événements de navigation du site (JSON lignes). Contient id_client si connecté.</td><td>Direction e-commerce</td><td class='personnelle'>personnelle</td><td>13 mois (recommandation CNIL pour les traceurs)</td><td>1</td><td>13.22</td></tr><tr><td><b>magasins</b></td><td>silver</td><td><code>referentiel/magasins/magasins.parquet</code></td><td>Référentiel magasins typé. Le site web (WEB) est ajouté en gold comme membre de la dimension.</td><td>Direction des opérations</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>0.0</td></tr><tr><td><b>produits</b></td><td>silver</td><td><code>referentiel/produits/produits.parquet</code></td><td>Catalogue produits typé ; clé id_produit (les noms ne sont pas uniques).</td><td>Direction des achats</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>0.01</td></tr><tr><td><b>stocks</b></td><td>silver</td><td><code>supply/stocks/stocks.parquet</code></td><td>Inventaires mensuels typés, ruptures signalées (est_rupture), stocks négatifs en quarantaine.</td><td>Direction supply chain</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>0.1</td></tr><tr><td><b>evenements_web</b></td><td>silver</td><td><code>web/evenements/evenements.parquet</code></td><td>Événements web typés et dédoublonnés, pour l&#x27;analyse des paniers abandonnés.</td><td>Direction e-commerce</td><td class='personnelle'>personnelle</td><td>13 mois (recommandation CNIL pour les traceurs)</td><td>1</td><td>1.41</td></tr><tr><td><b>clients_pseudo</b></td><td>silver</td><td><code>analytique/clients_pseudo/clients_pseudo.parquet</code></td><td>Clients pseudonymisés (HMAC-SHA256), sans nom, prénom, email ni date de naissance.</td><td>Direction marketing</td><td class='interne'>interne</td><td>3 ans après le dernier achat (RGPD)</td><td>1</td><td>0.1</td></tr><tr><td><b>dim_date</b></td><td>gold</td><td><code>decisionnel/etoile/dim_date.parquet</code></td><td>Calendrier, une ligne par jour (semaine ISO, week-end), pour comparer N et N-1.</td><td>Contrôle de gestion</td><td class='publique'>publique</td><td>illimitée</td><td>1</td><td>0.01</td></tr><tr><td><b>dim_magasin</b></td><td>gold</td><td><code>decisionnel/etoile/dim_magasin.parquet</code></td><td>20 magasins + le membre WEB (canal), pour ne perdre aucune vente web.</td><td>Direction des opérations</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>0.0</td></tr><tr><td><b>dim_produit</b></td><td>gold</td><td><code>decisionnel/etoile/dim_produit.parquet</code></td><td>Produits avec catégorie et prix catalogue.</td><td>Direction des achats</td><td class='interne'>interne</td><td>5 ans</td><td>1</td><td>0.01</td></tr><tr><td><b>export_fournisseur_alpha</b></td><td>gold</td><td><code>partage/fournisseur_alpha/</code></td><td>Ventes mensuelles de la catégorie Épicerie pour le fournisseur Alpha, sans client ni magasin. Accès par ACL.</td><td>Direction des achats</td><td class='confidentielle'>confidentielle</td><td>durée du contrat fournisseur</td><td>1</td><td>0.01</td></tr></table>
+<h2>Lineage</h2><pre class="mermaid">graph LR
+  systeme_caisse --> ventes_brutes
+  site_web --> ventes_brutes
+  crm --> clients_bruts
+  ventes_brutes --> ventes
+  clients_bruts --> clients
+  ventes --> ventes_pseudo
+  ventes --> fait_ventes
+  clients --> dim_client
+  referentiel_magasins --> magasins_bruts
+  erp --> produits_bruts
+  erp --> stocks_bruts
+  site_web --> logs_web_bruts
+  magasins_bruts --> magasins
+  produits_bruts --> produits
+  stocks_bruts --> stocks
+  logs_web_bruts --> evenements_web
+  clients --> clients_pseudo
+  ventes --> dim_date
+  magasins --> dim_magasin
+  produits --> dim_produit
+  fait_ventes --> export_fournisseur_alpha
+  dim_produit --> export_fournisseur_alpha
+  dim_date --> export_fournisseur_alpha
+  style ventes_brutes fill:#cd7f32,color:#000
+  style clients_bruts fill:#cd7f32,color:#000
+  style ventes fill:#9aa5ad,color:#000
+  style clients fill:#9aa5ad,color:#000
+  style ventes_pseudo fill:#9aa5ad,color:#000
+  style fait_ventes fill:#d4a017,color:#000
+  style dim_client fill:#d4a017,color:#000
+  style magasins_bruts fill:#cd7f32,color:#000
+  style produits_bruts fill:#cd7f32,color:#000
+  style stocks_bruts fill:#cd7f32,color:#000
+  style logs_web_bruts fill:#cd7f32,color:#000
+  style magasins fill:#9aa5ad,color:#000
+  style produits fill:#9aa5ad,color:#000
+  style stocks fill:#9aa5ad,color:#000
+  style evenements_web fill:#9aa5ad,color:#000
+  style clients_pseudo fill:#9aa5ad,color:#000
+  style dim_date fill:#d4a017,color:#000
+  style dim_magasin fill:#d4a017,color:#000
+  style dim_produit fill:#d4a017,color:#000
+  style export_fournisseur_alpha fill:#d4a017,color:#000</pre>
+<h2>Alertes de gouvernance (0)</h2><ul></ul>
+<script>mermaid.initialize({startOnLoad:true});</script></body></html>

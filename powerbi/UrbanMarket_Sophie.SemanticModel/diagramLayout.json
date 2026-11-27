@@ -1,0 +1,87 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 25.281618376833691
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 618.37995421986534,
+            "y": 493.46065091755293
+          },
+          "nodeIndex": "dim_client",
+          "nodeLineageTag": "t-cli",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 91.853807274275823,
+            "y": 574.36620775585243
+          },
+          "nodeIndex": "dim_date",
+          "nodeLineageTag": "t-date",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 549.83413725959281,
+            "y": -50
+          },
+          "nodeIndex": "dim_magasin",
+          "nodeLineageTag": "t-mag",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 87.233546062912751
+          },
+          "nodeIndex": "dim_produit",
+          "nodeLineageTag": "t-prod",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.19638119657168,
+            "y": 224.18726328679759
+          },
+          "nodeIndex": "fait_ventes",
+          "nodeLineageTag": "t-fait",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Toutes les tables",
+      "zoomValue": 63.287087723234059,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Toutes les tables",
+  "defaultDiagram": "Toutes les tables"
+}

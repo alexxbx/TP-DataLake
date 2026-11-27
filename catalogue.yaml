@@ -1,0 +1,168 @@
+# Catalogue des données UrbanMarket : une entrée par jeu de données
+- nom: ventes_brutes
+  zone: bronze
+  chemin: caisse/ventes/
+  description: Export brut quotidien des caisses et du site web, tel que reçu.
+  proprietaire: DSI - équipe intégration
+  sensibilite: interne
+  sources: [systeme_caisse, site_web]
+  retention: 5 ans
+- nom: clients_bruts
+  zone: bronze
+  chemin: crm/clients/
+  description: Export brut du CRM, contient des données personnelles.
+  proprietaire: Direction marketing
+  sensibilite: personnelle
+  sources: [crm]
+  retention: 3 ans après le dernier achat (RGPD)
+- nom: ventes
+  zone: silver
+  chemin: commerce/ventes/ventes.parquet
+  description: Ventes nettoyées, dédoublonnées, retours signalés.
+  proprietaire: Direction commerciale
+  sensibilite: interne
+  sources: [ventes_brutes]
+  retention: 5 ans
+- nom: clients
+  zone: silver
+  chemin: crm/clients/clients.parquet
+  description: Clients nettoyés. Accès restreint (données personnelles).
+  proprietaire: Direction marketing
+  sensibilite: personnelle
+  sources: [clients_bruts]
+  retention: 3 ans après le dernier achat (RGPD)
+- nom: ventes_pseudo
+  zone: silver
+  chemin: analytique/ventes_pseudo/ventes_pseudo.parquet
+  description: Ventes avec identifiant client pseudonymisé, pour les analystes.
+  proprietaire: Direction commerciale
+  sensibilite: interne
+  sources: [ventes]
+  retention: 5 ans
+- nom: fait_ventes
+  zone: gold
+  chemin: decisionnel/etoile/fait_ventes.parquet
+  description: Table de faits du modèle en étoile (une ligne par vente).
+  proprietaire: Contrôle de gestion
+  sensibilite: interne
+  sources: [ventes]
+  retention: 5 ans
+- nom: dim_client
+  zone: gold
+  chemin: decisionnel/etoile/dim_client.parquet
+  description: Dimension client minimisée (ville, tranche d'âge), sans donnée directement identifiante.
+  proprietaire: Direction marketing
+  sensibilite: interne
+  sources: [clients]
+  retention: 5 ans
+
+# ---- Jeux ajoutés (TP 5) ---------------------------------------------------------
+# Bronze : les quatre autres sources, copiées telles quelles
+- nom: magasins_bruts
+  zone: bronze
+  chemin: referentiel/magasins/
+  description: Référentiel des 20 magasins physiques, tel que reçu.
+  proprietaire: Direction des opérations
+  sensibilite: interne
+  sources: [referentiel_magasins]
+  retention: 5 ans
+- nom: produits_bruts
+  zone: bronze
+  chemin: erp/produits/
+  description: Catalogue produits exporté de l'ERP, tel que reçu.
+  proprietaire: Direction des achats
+  sensibilite: interne
+  sources: [erp]
+  retention: 5 ans
+- nom: stocks_bruts
+  zone: bronze
+  chemin: erp/stocks/
+  description: Inventaires mensuels par magasin et produit, exportés de l'ERP.
+  proprietaire: Direction supply chain
+  sensibilite: interne
+  sources: [erp]
+  retention: 5 ans
+- nom: logs_web_bruts
+  zone: bronze
+  chemin: web/logs/
+  description: Événements de navigation du site (JSON lignes). Contient id_client si connecté.
+  proprietaire: Direction e-commerce
+  sensibilite: personnelle
+  sources: [site_web]
+  retention: 13 mois (recommandation CNIL pour les traceurs)
+
+# Silver : référentiels, stocks, événements web, clients pseudonymisés
+- nom: magasins
+  zone: silver
+  chemin: referentiel/magasins/magasins.parquet
+  description: Référentiel magasins typé. Le site web (WEB) est ajouté en gold comme membre de la dimension.
+  proprietaire: Direction des opérations
+  sensibilite: interne
+  sources: [magasins_bruts]
+  retention: 5 ans
+- nom: produits
+  zone: silver
+  chemin: referentiel/produits/produits.parquet
+  description: Catalogue produits typé ; clé id_produit (les noms ne sont pas uniques).
+  proprietaire: Direction des achats
+  sensibilite: interne
+  sources: [produits_bruts]
+  retention: 5 ans
+- nom: stocks
+  zone: silver
+  chemin: supply/stocks/stocks.parquet
+  description: Inventaires mensuels typés, ruptures signalées (est_rupture), stocks négatifs en quarantaine.
+  proprietaire: Direction supply chain
+  sensibilite: interne
+  sources: [stocks_bruts]
+  retention: 5 ans
+- nom: evenements_web
+  zone: silver
+  chemin: web/evenements/evenements.parquet
+  description: Événements web typés et dédoublonnés, pour l'analyse des paniers abandonnés.
+  proprietaire: Direction e-commerce
+  sensibilite: personnelle
+  sources: [logs_web_bruts]
+  retention: 13 mois (recommandation CNIL pour les traceurs)
+- nom: clients_pseudo
+  zone: silver
+  chemin: analytique/clients_pseudo/clients_pseudo.parquet
+  description: Clients pseudonymisés (HMAC-SHA256), sans nom, prénom, email ni date de naissance.
+  proprietaire: Direction marketing
+  sensibilite: interne
+  sources: [clients]
+  retention: 3 ans après le dernier achat (RGPD)
+
+# Gold : dimensions restantes et export partenaire
+- nom: dim_date
+  zone: gold
+  chemin: decisionnel/etoile/dim_date.parquet
+  description: Calendrier, une ligne par jour (semaine ISO, week-end), pour comparer N et N-1.
+  proprietaire: Contrôle de gestion
+  sensibilite: publique
+  sources: [ventes]
+  retention: illimitée
+- nom: dim_magasin
+  zone: gold
+  chemin: decisionnel/etoile/dim_magasin.parquet
+  description: 20 magasins + le membre WEB (canal), pour ne perdre aucune vente web.
+  proprietaire: Direction des opérations
+  sensibilite: interne
+  sources: [magasins]
+  retention: 5 ans
+- nom: dim_produit
+  zone: gold
+  chemin: decisionnel/etoile/dim_produit.parquet
+  description: Produits avec catégorie et prix catalogue.
+  proprietaire: Direction des achats
+  sensibilite: interne
+  sources: [produits]
+  retention: 5 ans
+- nom: export_fournisseur_alpha
+  zone: gold
+  chemin: partage/fournisseur_alpha/
+  description: Ventes mensuelles de la catégorie Épicerie pour le fournisseur Alpha, sans client ni magasin. Accès par ACL.
+  proprietaire: Direction des achats
+  sensibilite: confidentielle
+  sources: [fait_ventes, dim_produit, dim_date]
+  retention: durée du contrat fournisseur

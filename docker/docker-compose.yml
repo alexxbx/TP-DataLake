@@ -1,0 +1,36 @@
+# Services locaux du module DATE731
+#   docker compose up -d                       -> PostgreSQL (entrepôt, TP 3)
+#   docker compose --profile local up -d       -> + RustFS (seulement si pas d'accès Azure)
+services:
+  postgres:
+    image: postgres:16.4
+    container_name: urban-postgres
+    environment:
+      POSTGRES_USER: urban
+      POSTGRES_PASSWORD: urban2026
+      POSTGRES_DB: urbanmarket
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  rustfs:
+    profiles: ["local"]
+    image: rustfs/rustfs:latest      # figez la version après le premier téléchargement
+    container_name: urban-rustfs
+    environment:
+      RUSTFS_ACCESS_KEY: urbanadmin
+      RUSTFS_SECRET_KEY: urbanadmin2026
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - rustfs-data:/data
+    restart: unless-stopped
+
+volumes:
+  pg-data:
+  rustfs-data:
